@@ -99,7 +99,7 @@ docker logs dify-selenium-hr
 curl -i -X POST http://localhost:8081/run-selenium -H "Content-Type: application/json" -d "{}"
 ```
 
-預期看到 HTTP 400，body 為 `{"message":"缺少 username 或 password","status":"error"}`（中文被 Flask 跳脫成 `\uXXXX`，解碼後是「缺少 username 或 password」）。（以 Flask test client 在 Windows 本機驗證過回應格式，見第 5 節；容器內未驗證。）
+預期看到 HTTP 400，body 為 `{"message":"\u7f3a\u5c11 username \u6216 password","status":"error"}`（中文被 Flask 跳脫成 `\uXXXX`，解碼後是「缺少 username 或 password」）。（以 Flask test client 在 Windows 本機驗證過回應格式，見第 5 節；容器內未驗證。）
 
 HR 服務自己的 log 寫在容器內 `/app/hr_checkin.log`（`dify-selenium-hr/scripts/app.py:14-18`），查看指令如下（未驗證）：
 
@@ -130,7 +130,7 @@ docker logs dify-selenium-eip
 curl -i -X POST http://localhost:8082/run-selenium -H "Content-Type: application/json" -d "{}"
 ```
 
-預期看到 HTTP 400，body 為 `{"message":"缺少 username 或 password","status":"error"}`（解碼後是「缺少 username 或 password」）。
+預期看到 HTTP 400，body 為 `{"message":"\u7f3a\u5c11 username \u6216 password","status":"error"}`（解碼後是「缺少 username 或 password」）。
 
 停止（未驗證）：
 
@@ -180,7 +180,7 @@ docker compose up -d
 
 以下回應格式以程式碼為準。「已驗證」指在撰寫用電腦上以 Python 3.12、Flask 3.1.3、Werkzeug 3.1.9、Windows，用 Flask test client 呼叫（不經過 Docker、不啟動 Chromium、不連任何外部網站、只送假資料）得到的結果。Flask 在各 `requirements.txt` 未指定版本，不同版本對非 JSON 請求的回應可能不同。
 
-表中中文訊息為解碼後內容，實際 body 為 `\uXXXX` 跳脫形式（例如 `{"message":"缺少 username 或 password","status":"error"}`，key 順序為 `message` 在前、`status` 在後：Flask 的 JSON 輸出依 key 排序，由 Rigel 以 Flask 3.1.3 test client 實測，並未用 curl 對容器實測；因此下列各回應範例的 key 都按排序後的順序列出，HR 錯誤回應的順序為 `html`、`message`、`png`、`status`）。
+表中中文訊息為解碼後內容，實際 body 為 `\uXXXX` 跳脫形式（例如 `{"message":"\u7f3a\u5c11 username \u6216 password","status":"error"}`，key 順序為 `message` 在前、`status` 在後：Flask 的 JSON 輸出依 key 排序，由 Rigel 以 Flask 3.1.3 test client 實測，並未用 curl 對容器實測；因此下列各回應範例的 key 都按排序後的順序列出，HR 錯誤回應的順序為 `html`、`message`、`png`、`status`）。
 
 ### 5.1 `dify-selenium-hr`：`POST /run-selenium`（埠 8081）
 
